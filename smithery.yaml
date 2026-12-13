@@ -1,0 +1,11 @@
+# Local stdio configuration for Smithery clients. No API keys or settings required.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+  commandFunction: |-
+    (config) => ({ command: 'rag-eval', args: [] })
+build:
+  dockerfile: Dockerfile
+  dockerBuildPath: .
