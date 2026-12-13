@@ -47,7 +47,7 @@ The process speaks newline-delimited JSON-RPC over stdin/stdout. Input is passed
   "mcpServers": {
     "rag-eval": {
       "command": "docker",
-      "args": ["run", "--rm", "-i", "ghcr.io/rxlee123/rag-eval-mcp-server:1.0.0"]
+      "args": ["run", "--rm", "-i", "ghcr.io/rxlee123/rag-eval-mcp-server:1.0.2"]
     }
   }
 }
@@ -98,7 +98,7 @@ python3 -m unittest discover -s tests -v
 
 ## Distribution
 
-MCP Registry and GHCR metadata: [`server.json`](server.json). Container: `ghcr.io/rxlee123/rag-eval-mcp-server:1.0.0`.
+MCP Registry and GHCR metadata: [`server.json`](server.json). Container: `ghcr.io/rxlee123/rag-eval-mcp-server:1.0.2`.
 
 ## More RAG tooling
 
