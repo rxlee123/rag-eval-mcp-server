@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rag-eval-mcp-server"
-version = "1.0.1"
+version = "1.0.2"
 description = "Offline RAG retrieval metrics, chunk quality audits, groundedness scoring, and run diffs."
 readme = "README.md"
 license = {text = "MIT"}
