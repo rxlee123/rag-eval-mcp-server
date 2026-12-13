@@ -1,0 +1,110 @@
+# RAG Eval
+
+**Four offline, zero-runtime-dependency MCP tools for measuring RAG quality.** Score retrieval with Precision@K, Recall@K, MRR and nDCG@K, audit chunk corpora for size/provenance/overlap defects, verify that answers are actually grounded in retrieved context, and gate prompt or index changes against baseline runs. Python 3.10+, MIT, stdio JSON-RPC.
+
+- Repository: https://github.com/rxlee123/rag-eval-mcp-server
+- Interactive sandbox: https://rxlee123.github.io/tools/rag-eval-sandbox.html
+- Tools directory: https://rxlee123.github.io/tools/
+- License: MIT
+
+## Tools
+
+| Tool | Purpose |
+|---|---|
+| `evaluate_rag_retrieval` | Computes **Precision@K, Recall@K, MRR and nDCG@K** from retrieved vs gold chunk ids across a batch of queries. Returns macro averages plus per-query detail: hit count, first-hit rank, and the gold chunks that were missed. |
+| `audit_chunk_quality` | Audits chunked corpus records for **oversized/undersized/near-empty chunks, missing source provenance or metadata, duplicate text, inconsistent declared offsets, coverage gaps, and overlap drift** between consecutive chunks of the same source. |
+| `score_groundedness` | Checks whether answer claims and citations are **actually supported by the provided context**. Reports a groundedness score, flags unsupported claims, detects numeric facts absent from every snippet, distinguishes unknown citation ids from cited-but-unsupporting snippets, and lists claims with no citation at all. |
+| `diff_rag_runs` | Compares a baseline vs candidate run: **metric deltas, newly regressed queries, and pass/fail against configured minimum Precision@K, Recall@K, MRR, nDCG@K and groundedness thresholds.** Use it as a CI gate for prompt, chunker, or embedding changes. |
+
+All scoring runs locally and deterministically. No telemetry, API keys, network access, or third-party runtime dependencies. Retrieval and groundedness scoring are lexical/heuristic; they are a fast regression gate, not a substitute for human preference evaluation.
+
+## Run
+
+```sh
+python3 -m pip install .
+rag-eval
+```
+
+Or with Docker:
+
+```sh
+docker build -t rag-eval .
+docker run --rm -i rag-eval
+```
+
+The process speaks newline-delimited JSON-RPC over stdin/stdout. Input is passed inline as JSON arguments; the server performs no file or network access.
+
+### MCP client configuration
+
+```json
+{
+  "mcpServers": {
+    "rag-eval": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "ghcr.io/rxlee123/rag-eval-mcp-server:1.0.0"]
+    }
+  }
+}
+```
+
+Local install instead of Docker:
+
+```json
+{
+  "mcpServers": {
+    "rag-eval": {
+      "command": "rag-eval",
+      "args": []
+    }
+  }
+}
+```
+
+### Example: evaluate retrieval quality
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"evaluate_rag_retrieval","arguments":{"k":3,"queries":[{"query_id":"q1","retrieved":["c1","c7","c3"],"gold":["c1","c3"]}]}}}
+```
+
+Returns `metrics.precision_at_k = 0.6667`, `recall_at_k = 1.0`, `mrr = 1.0`, and `ndcg_at_k = 0.9197` for that query, plus per-query detail.
+
+### Example: audit a chunk corpus
+
+```json
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"audit_chunk_quality","arguments":{"max_chars":800,"overlap_chars":100,"chunks":[{"chunk_id":"c1","text":"...","source":"handbook.md","metadata":{"page":1},"start":0,"end":700},{"chunk_id":"c2","text":"...","source":"handbook.md","metadata":{"page":1},"start":650,"end":1200}]}}}
+```
+
+Reports the actual overlap (50) against the configured 100 as `OVERLAP_MISMATCH`, and flags oversize, provenance, or duplication defects found elsewhere in the corpus.
+
+### Example: gate a prompt change
+
+```json
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"diff_rag_runs","arguments":{"thresholds":{"recall_at_k":0.8,"precision_at_k":0.6},"baseline":{"queries":[...]},"candidate":{"queries":[...]}}}}
+```
+
+`passed` is `false` when any configured minimum is missed, and `newly_failing_queries` names the queries that regressed.
+
+### Local verification
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+## Distribution
+
+MCP Registry and GHCR metadata: [`server.json`](server.json). Container: `ghcr.io/rxlee123/rag-eval-mcp-server:1.0.0`.
+
+## More RAG tooling
+
+Try the browser sandbox: [https://rxlee123.github.io/tools/rag-eval-sandbox.html](https://rxlee123.github.io/tools/rag-eval-sandbox.html)
+
+- **RAG & Chunking Eval Pro Kit — $19:** [Gumroad](https://rxlee3.gumroad.com/l/svysul) — reusable gold-set builders, chunker configs, nDCG/groundedness threshold presets, and CI gate templates for this server.
+- **5-in-1 Suite — $39:** [Gumroad](https://rxlee3.gumroad.com/l/qklfjg) — the RAG kit plus agent eval, cost tracking, trace review, and prompt diff tooling.
+
+## GitHub topics
+
+`mcp`, `mcp-server`, `rag`, `rag-evaluation`, `model-context-protocol`, `retrieval`, `ndcg`, `groundedness`, `chunking`, `llm-evaluation`
+
+## Disclosure
+
+Maintained under the RannyX alias. This project performs deterministic scoring on the JSON payloads you send; it does not call embedding or LLM providers.

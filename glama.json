@@ -1,0 +1,1 @@
+{"name":"RAG Eval","description":"Offline RAG evaluation for MCP agents: Precision@K, Recall@K, MRR and nDCG@K, chunk quality and overlap audits, groundedness and citation checks, and baseline-vs-candidate run diffs.","repository":"https://github.com/rxlee123/rag-eval-mcp-server","homepage":"https://rxlee123.github.io/tools/rag-eval-sandbox.html","maintainer":{"name":"RannyX"}}

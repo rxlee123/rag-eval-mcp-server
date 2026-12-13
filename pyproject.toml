@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-eval-mcp-server"
+version = "1.0.0"
+description = "Offline RAG retrieval metrics, chunk quality audits, groundedness scoring, and run diffs."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "RannyX"}]
+keywords = ["mcp", "mcp-server", "rag", "rag-evaluation", "model-context-protocol", "retrieval", "ndcg", "groundedness", "chunking", "llm-evaluation"]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: OS Independent", "Topic :: Software Development :: Quality Assurance"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://rxlee123.github.io/tools/rag-eval-sandbox.html"
+Repository = "https://github.com/rxlee123/rag-eval-mcp-server"
+
+[project.scripts]
+rag-eval = "rag_eval_mcp_server.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
