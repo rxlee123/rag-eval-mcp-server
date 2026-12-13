@@ -14,115 +14,336 @@ from .tools import (
 TOOLS = [
     {
         "name": "evaluate_rag_retrieval",
-        "description": (
-            "Compute offline Precision@K, Recall@K, MRR, and nDCG@K from retrieved "
-            "versus gold chunk ids across a batch of queries; returns per-query "
-            "detail and macro averages."
-        ),
+        "description": "Score ranked chunk IDs against gold IDs offline. Get per-query and macro Precision@K, Recall@K, MRR and nDCG@K plus skipped queries.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "queries": {
                     "type": "array",
-                    "description": "List of {query_id, retrieved[], gold[]} objects",
+                    "description": "Batch to score. Include gold IDs for at least one query.",
                     "items": {
                         "type": "object",
                         "properties": {
-                            "query_id": {"type": "string", "maxLength": 256},
-                            "retrieved": {"type": "array", "items": {"type": "string"}},
-                            "gold": {"type": "array", "items": {"type": "string"}},
+                            "query_id": {
+                                "type": "string",
+                                "maxLength": 256,
+                                "description": "Stable label for matching the query across runs.",
+                                "examples": ["q1"],
+                            },
+                            "retrieved": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "description": "One returned chunk ID.",
+                                    "examples": ["guide"],
+                                },
+                                "description": "Chunk IDs ordered best match first.",
+                                "examples": [["guide", "faq"]],
+                            },
+                            "gold": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "description": "One expected relevant chunk ID.",
+                                    "examples": ["guide"],
+                                },
+                                "description": "Relevant chunk IDs used as ground truth.",
+                                "examples": [["guide"]],
+                            },
                         },
                         "required": ["retrieved", "gold"],
+                        "description": "One ranked retrieval result and its relevance labels.",
+                        "examples": [
+                            {
+                                "query_id": "q1",
+                                "retrieved": ["guide", "faq"],
+                                "gold": ["guide"],
+                            }
+                        ],
                     },
+                    "examples": [
+                        [
+                            {
+                                "query_id": "q1",
+                                "retrieved": ["guide", "faq"],
+                                "gold": ["guide"],
+                            }
+                        ]
+                    ],
+                    "minItems": 1,
                 },
-                "k": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 5},
+                "k": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 5,
+                    "description": "Number of top-ranked results to score per query.",
+                    "examples": [2],
+                },
             },
             "required": ["queries"],
         },
     },
     {
         "name": "audit_chunk_quality",
-        "description": (
-            "Audit chunked corpus records for oversized/undersized chunks, missing "
-            "metadata or source provenance, broken overlap/offset boundaries, "
-            "coverage gaps, and duplicate or near-empty chunks."
-        ),
+        "description": "Audit corpus chunks before indexing. Report size violations, duplicates, missing metadata or sources, offset gaps and unexpected overlaps.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "chunks": {
                     "type": "array",
-                    "description": "List of {chunk_id, text, source, metadata, start, end} objects",
+                    "description": "Corpus records with optional source offsets for boundary checks.",
                     "items": {
                         "type": "object",
                         "properties": {
-                            "chunk_id": {"type": "string", "maxLength": 256},
-                            "text": {"type": "string"},
-                            "source": {"type": "string", "maxLength": 2048},
-                            "metadata": {"type": "object"},
-                            "start": {"type": "integer", "minimum": 0},
-                            "end": {"type": "integer", "minimum": 0},
+                            "chunk_id": {
+                                "type": "string",
+                                "maxLength": 256,
+                                "description": "Record label for locating findings.",
+                                "examples": ["guide"],
+                            },
+                            "text": {
+                                "type": "string",
+                                "description": "Raw content measured for size and duplication.",
+                                "examples": ["Returns are free."],
+                            },
+                            "source": {
+                                "type": "string",
+                                "maxLength": 2048,
+                                "description": "Document identifier shared by related chunks.",
+                                "examples": ["guide.md"],
+                            },
+                            "metadata": {
+                                "type": "object",
+                                "description": "Descriptive attributes checked for presence.",
+                                "examples": [{"page": 1}],
+                            },
+                            "start": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "Starting character offset in the source.",
+                                "examples": [0],
+                            },
+                            "end": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "Exclusive ending character offset in the source.",
+                                "examples": [17],
+                            },
                         },
                         "required": ["text"],
+                        "description": "One text segment with its provenance.",
+                        "examples": [
+                            {
+                                "chunk_id": "guide",
+                                "text": "Returns are free.",
+                                "source": "guide.md",
+                                "metadata": {"page": 1},
+                                "start": 0,
+                                "end": 17,
+                            }
+                        ],
                     },
+                    "examples": [
+                        [
+                            {
+                                "chunk_id": "guide",
+                                "text": "Returns are free.",
+                                "source": "guide.md",
+                                "metadata": {"page": 1},
+                                "start": 0,
+                                "end": 17,
+                            }
+                        ]
+                    ],
+                    "minItems": 1,
                 },
-                "max_chars": {"type": "integer", "minimum": 1, "default": 1500},
-                "min_chars": {"type": "integer", "minimum": 0, "default": 60},
-                "overlap_chars": {"type": "integer", "minimum": 0, "default": 0},
-                "near_empty_chars": {"type": "integer", "minimum": 0, "default": 12},
+                "max_chars": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 1500,
+                    "description": "Flag longer chunks as oversized.",
+                    "examples": [1500],
+                },
+                "min_chars": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 60,
+                    "description": "Flag shorter chunks as undersized.",
+                    "examples": [10],
+                },
+                "overlap_chars": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 0,
+                    "description": "Expected character overlap between adjacent chunks from one source.",
+                    "examples": [0],
+                },
+                "near_empty_chars": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 12,
+                    "description": "Flag trimmed text shorter than this character count as nearly empty.",
+                    "examples": [5],
+                },
             },
             "required": ["chunks"],
         },
     },
     {
         "name": "score_groundedness",
-        "description": (
-            "Check whether answer claims are grounded in provided context snippets: "
-            "lexical and numeric overlap, unsupported-claim flagging, invalid "
-            "citation ids, and missing-citation detection."
-        ),
+        "description": "Estimate answer support using lexical and numeric overlap with supplied snippets. Flag unsupported claims and missing or invalid citations without external fact checking.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "answer": {"type": "string", "maxLength": 200000},
+                "answer": {
+                    "type": "string",
+                    "maxLength": 200000,
+                    "description": "Nonblank response to split into claims when claims are omitted.",
+                    "examples": ["Returns are free."],
+                    "minLength": 1,
+                },
                 "contexts": {
                     "type": "array",
-                    "description": "Context snippets as strings or {id, text} objects",
-                    "items": {},
+                    "description": "Evidence snippets supplied as strings or objects with id and text.",
+                    "items": {
+                        "description": "One snippet. Use an explicit id to match claim citations.",
+                        "examples": [{"id": "guide", "text": "Returns are free."}],
+                    },
+                    "examples": [[{"id": "guide", "text": "Returns are free."}]],
+                    "minItems": 1,
                 },
                 "claims": {
                     "type": "array",
-                    "description": "Optional pre-segmented {claim_id, text, citations[]} objects",
-                    "items": {"type": "object"},
+                    "description": "Optional pre-segmented claims in place of automatic sentence splitting.",
+                    "items": {
+                        "type": "object",
+                        "description": "A claim with text, optional claim_id and citations referencing context IDs.",
+                        "examples": [
+                            {
+                                "claim_id": "c1",
+                                "text": "Returns are free.",
+                                "citations": ["guide"],
+                            }
+                        ],
+                    },
+                    "examples": [
+                        [
+                            {
+                                "claim_id": "c1",
+                                "text": "Returns are free.",
+                                "citations": ["guide"],
+                            }
+                        ]
+                    ],
+                    "minItems": 1,
                 },
-                "min_overlap": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5},
+                "min_overlap": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "default": 0.5,
+                    "description": "Minimum fraction of claim tokens supported by a snippet.",
+                    "examples": [0.5],
+                },
             },
             "required": ["answer", "contexts"],
         },
     },
     {
         "name": "diff_rag_runs",
-        "description": (
-            "Compare baseline versus candidate RAG evaluation runs: metric deltas, "
-            "newly regressed queries, and pass/fail against configured minimum "
-            "Precision@K, Recall@K, MRR, nDCG@K, and groundedness thresholds."
-        ),
+        "description": "Compare two RAG runs for metric deltas and query regressions. Check candidate scores against optional absolute minimums.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "baseline": {"type": "object", "description": "Run with queries[], per_query[], or metrics{}"},
-                "candidate": {"type": "object", "description": "Run with queries[], per_query[], or metrics{}"},
+                "baseline": {
+                    "type": "object",
+                    "description": "Reference run containing queries, per_query records or aggregate metrics.",
+                    "examples": [
+                        {
+                            "metrics": {
+                                "precision_at_k": 0.4,
+                                "recall_at_k": 0.8,
+                                "mrr": 0.75,
+                                "ndcg_at_k": 0.6,
+                                "groundedness": 0.9,
+                            }
+                        }
+                    ],
+                },
+                "candidate": {
+                    "type": "object",
+                    "description": "Proposed run with comparable metrics or matching query IDs.",
+                    "examples": [
+                        {
+                            "metrics": {
+                                "precision_at_k": 0.4,
+                                "recall_at_k": 0.8,
+                                "mrr": 0.85,
+                                "ndcg_at_k": 0.6,
+                                "groundedness": 0.9,
+                            }
+                        }
+                    ],
+                },
                 "thresholds": {
                     "type": "object",
                     "properties": {
-                        "precision_at_k": {"type": "number", "minimum": 0, "maximum": 1},
-                        "recall_at_k": {"type": "number", "minimum": 0, "maximum": 1},
-                        "mrr": {"type": "number", "minimum": 0, "maximum": 1},
-                        "ndcg_at_k": {"type": "number", "minimum": 0, "maximum": 1},
-                        "groundedness": {"type": "number", "minimum": 0, "maximum": 1},
+                        "precision_at_k": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1,
+                            "description": "Minimum precision among top results.",
+                            "examples": [0.4],
+                        },
+                        "recall_at_k": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1,
+                            "description": "Minimum recall of relevant chunks at K.",
+                            "examples": [0.8],
+                        },
+                        "mrr": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1,
+                            "description": "Minimum mean reciprocal rank.",
+                            "examples": [0.7],
+                        },
+                        "ndcg_at_k": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1,
+                            "description": "Minimum normalized discounted cumulative gain at K.",
+                            "examples": [0.6],
+                        },
+                        "groundedness": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1,
+                            "description": "Minimum groundedness score.",
+                            "examples": [0.9],
+                        },
                     },
+                    "description": "Minimum acceptable candidate scores, each between zero and one.",
+                    "examples": [
+                        {
+                            "precision_at_k": 0.4,
+                            "recall_at_k": 0.8,
+                            "mrr": 0.7,
+                            "ndcg_at_k": 0.6,
+                            "groundedness": 0.9,
+                        }
+                    ],
                 },
-                "k": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 5},
+                "k": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 5,
+                    "description": "Ranking cutoff when computing metrics from raw queries.",
+                    "examples": [2],
+                },
             },
             "required": ["baseline", "candidate"],
         },
