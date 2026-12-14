@@ -17,6 +17,7 @@ dependencies = []
 [project.urls]
 Homepage = "https://rxlee123.github.io/tools/rag-eval-sandbox.html"
 Repository = "https://github.com/rxlee123/rag-eval-mcp-server"
+Documentation = "https://github.com/rxlee123/rag-eval-mcp-server#readme"
 
 [project.scripts]
 rag-eval = "rag_eval_mcp_server.server:main"
