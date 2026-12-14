@@ -86,6 +86,8 @@ Returns `metrics.precision_at_k = 0.6667`, `recall_at_k = 1.0`, `mrr = 1.0`, and
 
 Reports the actual overlap (50) against the configured 100 as `OVERLAP_MISMATCH`, and flags oversize, provenance, or duplication defects found elsewhere in the corpus.
 
+Use the free [RAG Chunking Visualizer](https://rxlee123.github.io/tools/rag-chunk-visualizer.html) to see which text adjacent chunks share as you adjust the overlap.
+
 ### Example: gate a prompt change
 
 ```json
