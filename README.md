@@ -126,6 +126,7 @@ Try the browser sandbox: [https://rxlee123.github.io/tools/rag-eval-sandbox.html
 
 - The [$19 RAG Eval Pro Kit](https://rxlee3.gumroad.com/l/svysul) includes reusable gold-set builders, chunker configs, nDCG/groundedness threshold presets, and CI gate templates for this server.
 - The [$39 Complete Suite](https://rxlee3.gumroad.com/l/qklfjg) includes all five kits: AgentEval CI, LLM Cost Guard, RAG Eval, MCP Guard & Eval, and MCP Server Starter Kit.
+- The [7-in-1 All-Access Suite ($49)](https://rxlee3.gumroad.com/l/memccg) adds AgentTrace and PromptDiff. Save $80 compared with buying all seven kits separately.
 
 ## GitHub topics
 
