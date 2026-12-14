@@ -30,6 +30,8 @@ All scoring runs locally and deterministically. No telemetry, API keys, network 
 
 ## Quickstart (Docker over stdio)
 
+For client setup, select `rag-eval` in the [MCP Multi-Client Config Generator](https://rxlee123.github.io/tools/mcp-client-config-generator.html) and copy the Docker configuration for your client.
+
 Start the published image without cloning the repository:
 
 ```sh
