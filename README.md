@@ -104,6 +104,8 @@ Reports the actual overlap (50) against the configured 100 as `OVERLAP_MISMATCH`
 
 Use the free [RAG Chunking Visualizer](https://rxlee123.github.io/tools/rag-chunk-visualizer.html) to see which text adjacent chunks share as you adjust the overlap. To audit chunk boundaries locally without an MCP client, download [`rag_chunk_audit.py`](https://gist.github.com/rxlee123/2c18c3fe348cc8f162b9c40a427c5179) and run `python3 rag_chunk_audit.py --help` (Python 3.10+, standard library only).
 
+For exact duplicate ratios and source overlap, use the [overlap edition of `rag_chunk_audit.py`](https://gist.github.com/rxlee123/2aab5d272cfcfad0874947cb269df134) with `notes.md --json`.
+
 ### Example: gate a prompt change
 
 ```json
