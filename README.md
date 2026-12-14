@@ -15,7 +15,7 @@
 
 [![rxlee123/rag-eval-mcp-server MCP server](https://glama.ai/mcp/servers/rxlee123/rag-eval-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/rxlee123/rag-eval-mcp-server)
 
-Deploy or inspect the server from its Glama listing, or try it without installing anything in the [MCP Inspector](https://glama.ai/mcp/inspector).
+Glama rated the four tool definitions [TDQS A (3.7/5)](https://glama.ai/mcp/servers/rxlee123/rag-eval-mcp-server). Try the server in the [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ## Tools
 
@@ -28,21 +28,35 @@ Deploy or inspect the server from its Glama listing, or try it without installin
 
 All scoring runs locally and deterministically. No telemetry, API keys, network access, or third-party runtime dependencies. Retrieval and groundedness scoring are lexical/heuristic; they are a fast regression gate, not a substitute for human preference evaluation.
 
-## Run
+## Quickstart (Docker over stdio)
+
+Start the published image without cloning the repository:
+
+```sh
+docker run --rm -i ghcr.io/rxlee123/rag-eval-mcp-server:1.0.3
+```
+
+The server waits for newline-delimited JSON-RPC on stdin and writes responses to stdout. To check the connection, paste this line and press Enter:
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/list"}
+```
+
+You should see four tools. To run from source instead, use Python 3.10+ from the repository root:
 
 ```sh
 python3 -m pip install .
 rag-eval
 ```
 
-Or with Docker:
+Or build the Docker image locally:
 
 ```sh
 docker build -t rag-eval .
 docker run --rm -i rag-eval
 ```
 
-The process speaks newline-delimited JSON-RPC over stdin/stdout. Input is passed inline as JSON arguments; the server performs no file or network access.
+Pass inputs inline as JSON arguments; the server performs no file or network access.
 
 ### MCP client configuration
 
@@ -86,7 +100,7 @@ Returns `metrics.precision_at_k = 0.6667`, `recall_at_k = 1.0`, `mrr = 1.0`, and
 
 Reports the actual overlap (50) against the configured 100 as `OVERLAP_MISMATCH`, and flags oversize, provenance, or duplication defects found elsewhere in the corpus.
 
-Use the free [RAG Chunking Visualizer](https://rxlee123.github.io/tools/rag-chunk-visualizer.html) to see which text adjacent chunks share as you adjust the overlap.
+Use the free [RAG Chunking Visualizer](https://rxlee123.github.io/tools/rag-chunk-visualizer.html) to see which text adjacent chunks share as you adjust the overlap. To audit chunk boundaries locally without an MCP client, download [`rag_chunk_audit.py`](https://gist.github.com/rxlee123/2c18c3fe348cc8f162b9c40a427c5179) and run `python3 rag_chunk_audit.py --help` (Python 3.10+, standard library only).
 
 ### Example: gate a prompt change
 
@@ -111,7 +125,7 @@ MCP Registry and GHCR metadata: [`server.json`](server.json). Container: `ghcr.i
 Try the browser sandbox: [https://rxlee123.github.io/tools/rag-eval-sandbox.html](https://rxlee123.github.io/tools/rag-eval-sandbox.html)
 
 - The [$19 RAG Eval Pro Kit](https://rxlee3.gumroad.com/l/svysul) includes reusable gold-set builders, chunker configs, nDCG/groundedness threshold presets, and CI gate templates for this server.
-- The [$39 5-in-1 Pro Suite](https://rxlee3.gumroad.com/l/qklfjg) includes AgentEval CI, LLM Cost Guard, RAG Eval, MCP Guard & Eval, and MCP Server Starter Kit.
+- The [$39 Complete Suite](https://rxlee3.gumroad.com/l/qklfjg) includes all five kits: AgentEval CI, LLM Cost Guard, RAG Eval, MCP Guard & Eval, and MCP Server Starter Kit.
 
 ## GitHub topics
 
