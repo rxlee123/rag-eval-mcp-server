@@ -2,6 +2,8 @@
 
 <img src="assets/logo-400.png" alt="RAG Eval logo" width="96" height="96">
 
+**Official MCP Registry:** `io.github.rxlee123/rag-eval-mcp-server`
+
 **Four offline, zero-runtime-dependency MCP tools for measuring RAG quality.** Score retrieval with Precision@K, Recall@K, MRR and nDCG@K, audit chunk corpora for size/provenance/overlap defects, verify that answers are actually grounded in retrieved context, and gate prompt or index changes against baseline runs. Python 3.10+, MIT, stdio JSON-RPC.
 
 - Repository: https://github.com/rxlee123/rag-eval-mcp-server
