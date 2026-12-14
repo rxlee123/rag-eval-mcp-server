@@ -106,8 +106,8 @@ MCP Registry and GHCR metadata: [`server.json`](server.json). Container: `ghcr.i
 
 Try the browser sandbox: [https://rxlee123.github.io/tools/rag-eval-sandbox.html](https://rxlee123.github.io/tools/rag-eval-sandbox.html)
 
-- **RAG & Chunking Eval Pro Kit — $19:** [Gumroad](https://rxlee3.gumroad.com/l/svysul) — reusable gold-set builders, chunker configs, nDCG/groundedness threshold presets, and CI gate templates for this server.
-- **5-in-1 Suite — $39:** [Gumroad](https://rxlee3.gumroad.com/l/qklfjg) — the RAG kit plus agent eval, cost tracking, trace review, and prompt diff tooling.
+- The [$19 RAG Eval Pro Kit](https://rxlee3.gumroad.com/l/svysul) includes reusable gold-set builders, chunker configs, nDCG/groundedness threshold presets, and CI gate templates for this server.
+- The [$39 5-in-1 Pro Suite](https://rxlee3.gumroad.com/l/qklfjg) includes AgentEval CI, LLM Cost Guard, RAG Eval, MCP Guard & Eval, and MCP Server Starter Kit.
 
 ## GitHub topics
 
