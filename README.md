@@ -139,3 +139,5 @@ Try the browser sandbox: [https://rxlee123.github.io/tools/rag-eval-sandbox.html
 ## Disclosure
 
 Maintained under the RannyX alias. This project performs deterministic scoring on the JSON payloads you send; it does not call embedding or LLM providers.
+
+Tool #20: [LLM Context-Window Packer](https://rxlee123.github.io/tools/llm-context-window-packer.html) — fit prompts, RAG context, and tool output to a model budget.
