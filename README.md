@@ -106,6 +106,8 @@ Use the free [RAG Chunking Visualizer](https://rxlee123.github.io/tools/rag-chun
 
 For exact duplicate ratios and source overlap, use the [overlap edition of `rag_chunk_audit.py`](https://gist.github.com/rxlee123/2aab5d272cfcfad0874947cb269df134) with `notes.md --json`.
 
+Estimate index size and monthly embedding costs with [`rag_vector_cost_calc.py`](https://gist.github.com/rxlee123/7abc44ce4a52ed87ae1f016e9a4d05f7).
+
 ### Example: gate a prompt change
 
 ```json
