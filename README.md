@@ -108,6 +108,8 @@ For exact duplicate ratios and source overlap, use the [overlap edition of `rag_
 
 Estimate index size and monthly embedding costs with [`rag_vector_cost_calc.py`](https://gist.github.com/rxlee123/7abc44ce4a52ed87ae1f016e9a4d05f7).
 
+Compare scenarios in your browser with the [RAG Embedding & Index Cost Calculator](https://rxlee123.github.io/tools/rag-embedding-index-cost-calculator.html).
+
 ### Example: gate a prompt change
 
 ```json
