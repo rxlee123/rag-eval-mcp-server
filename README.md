@@ -1,5 +1,7 @@
 # RAG Eval
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-rxlee123-rag-eval-mcp-server-67836108/badge.svg)](https://www.tensorblock.co/mcp/servers/github-rxlee123-rag-eval-mcp-server-67836108)
+
 <img src="assets/logo-400.png" alt="RAG Eval logo" width="96" height="96">
 
 **Official MCP Registry:** `io.github.rxlee123/rag-eval-mcp-server`
